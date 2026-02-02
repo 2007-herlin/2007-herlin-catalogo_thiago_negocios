@@ -627,36 +627,46 @@
         let cart = JSON.parse(localStorage.getItem('thiago_cart')) || [];
         let allProductsCache = [];
 
-        async function init() {
-            updateCartUI();
+       async function init() {
+    updateCartUI();
 
-            // 1. CACHE FIRST (Instant Load)
-            const cached = localStorage.getItem('thiago_products_cache');
-            if (cached) {
-                try {
-                    allProductsCache = JSON.parse(cached);
-                    renderAll(allProductsCache);
-                } catch (e) { console.error("Cache Error", e); }
+    // 1. Intentar cargar desde Cache para velocidad
+    const cached = localStorage.getItem('thiago_products_cache');
+    if (cached) {
+        try {
+            allProductsCache = JSON.parse(cached);
+            if (allProductsCache.length > 0) {
+                renderAll(allProductsCache);
             }
+        } catch (e) { console.error("Cache Error", e); }
+    }
 
-            // 2. NETWORK UPDATE (Background)
-            const { data, error } = await client.from('productos').select('*').order('id', { ascending: false });
+    // 2. Carga real desde Supabase
+    console.log("Conectando a Supabase...");
+    const { data, error } = await client
+        .from('productos')
+        .select('*')
+        .order('id', { ascending: false });
 
-            if (error) {
-                console.error(error);
-                return;
-            }
+    if (error) {
+        console.error("Error de Supabase:", error.message);
+        // Si sale error aquí, es que la URL o KEY de Supabase en tu código están mal
+        return;
+    }
 
-            // 3. REFRESH UI & CACHE
-            if (JSON.stringify(data) !== cached) { // Only update if changed
-                allProductsCache = data;
-                localStorage.setItem('thiago_products_cache', JSON.stringify(data));
-                renderAll(data);
-            }
+    console.log("Datos recibidos:", data);
 
-            // Init animations
-            if (window.initMagneticButtons) window.initMagneticButtons();
-        }
+    // 3. ACTUALIZACIÓN FORZADA
+    if (data && data.length > 0) {
+        allProductsCache = data;
+        localStorage.setItem('thiago_products_cache', JSON.stringify(data));
+        renderAll(data); // <--- ESTO hará que aparezcan sí o sí
+    } else {
+        console.warn("La tabla 'productos' está vacía o las políticas RLS bloquean la lectura.");
+    }
+
+    if (window.initMagneticButtons) window.initMagneticButtons();
+}
 
         function renderAll(data) {
             const offers = data.filter(p => p.categoria && (p.categoria.toLowerCase().includes('oferta')));
@@ -906,5 +916,6 @@
         init();
     </script>
 </body>
+
 
 </html>
