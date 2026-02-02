@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros - Bodega Thiago</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Raleway:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Open Sans', 'sans-serif'],
+                        heading: ['Raleway', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            green: '#84c225',
+                            dark: '#222222',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 text-gray-600">
+
+    <!-- HEADER -->
+    <header class="bg-brand-green text-white py-4 shadow-sm">
+        <div class="container mx-auto px-4 md:px-8 flex justify-between items-center gap-4">
+            <a href="index.html" class="flex items-center gap-2">
+                <div class="bg-white text-brand-green p-1 rounded-sm font-black text-xl md:text-2xl tracking-tighter">T
+                </div>
+                <span class="font-heading font-black text-xl md:text-2xl tracking-tight">THIAGO</span>
+            </a>
+            <a href="index.html"
+                class="text-xs md:text-sm font-bold uppercase hover:text-gray-100 flex items-center gap-1">
+                <i class="ph-bold ph-arrow-left"></i> <span class="hidden md:inline">Volver a Tienda</span> <span
+                    class="md:hidden">Tienda</span>
+            </a>
+        </div>
+    </header>
+
+    <main
+        class="container mx-auto px-4 md:px-8 py-16 bg-white shadow-sm mt-8 max-w-5xl border border-gray-100 rounded-sm">
+        <div class="text-center mb-16">
+            <span class="text-brand-green font-bold uppercase tracking-widest text-xs">Desde 2024</span>
+            <h1 class="font-heading font-black text-4xl text-brand-dark mt-2">Nuestra Historia</h1>
+            <div class="w-16 h-1 bg-brand-green mx-auto mt-6"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1000"
+                    class="rounded-sm shadow-lg">
+            </div>
+            <div class="space-y-6 text-lg leading-relaxed">
+                <p>
+                    <strong class="text-brand-dark">Bodega Thiago</strong> nace con la simple idea de modernizar la
+                    experiencia de la bodega de barrio. Queríamos mantener la cercanía y confianza de siempre, pero con
+                    la comodidad y calidad de un supermercado moderno.
+                </p>
+                <p>
+                    Trabajamos directamente con agricultores y proveedores locales para asegurar que cada producto en
+                    nuestros estantes (y en nuestra web) sea fresco y de primera calidad.
+                </p>
+                <p class="text-sm text-gray-400 italic">
+                    "Calidad superior, precios justos y entrega rápida." — Esa es nuestra promesa.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 text-center">
+            <div class="p-6 bg-gray-50 rounded-sm hover:bg-white hover:shadow-md transition-all border border-gray-100">
+                <i class="ph-fill ph-plant text-4xl text-brand-green mb-4"></i>
+                <h3 class="font-bold text-brand-dark mb-2">100% Orgánico</h3>
+                <p class="text-sm">Selección natural.</p>
+            </div>
+            <div class="p-6 bg-gray-50 rounded-sm hover:bg-white hover:shadow-md transition-all border border-gray-100">
+                <i class="ph-fill ph-truck text-4xl text-brand-green mb-4"></i>
+                <h3 class="font-bold text-brand-dark mb-2">Envío Rápido</h3>
+                <p class="text-sm">En menos de 24h.</p>
+            </div>
+            <div class="p-6 bg-gray-50 rounded-sm hover:bg-white hover:shadow-md transition-all border border-gray-100">
+                <i class="ph-fill ph-smiley text-4xl text-brand-green mb-4"></i>
+                <h3 class="font-bold text-brand-dark mb-2">Atención VIP</h3>
+                <p class="text-sm">Cliente satisfecho.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-sm text-gray-400">
+        &copy; 2026 Bodega Thiago.
+    </footer>
+
+</body>
+
+</html>

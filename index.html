@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiago Supermercado - Fresh & Organic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Raleway:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/animations.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Open Sans', 'sans-serif'],
+                        heading: ['Raleway', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            green: '#84c225',
+                            dark: '#222222',
+                            gray: '#f5f5f5',
+                            text: '#666666'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Flipmart Styles */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f9f9f9;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-heading {
+            font-family: 'Raleway', sans-serif;
+        }
+
+        .flip-btn {
+            background-color: #84c225;
+            color: white;
+            text-transform: uppercase;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 10px 20px;
+            border-radius: 2px;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flip-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .flip-btn:hover::after {
+            left: 100%;
+        }
+
+        .flip-btn:hover {
+            background-color: #6aa31a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(132, 194, 37, 0.3);
+        }
+
+        .sidebar-item {
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-card:hover .product-action {
+            opacity: 1;
+            visibility: visible;
+            bottom: 40%;
+        }
+
+        .deal-badge {
+            background: #84c225;
+            color: white;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+
+        /* Quantity Input Hide Arrows */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body class="text-gray-600 overflow-hidden">
+
+    <!-- PRELOADER -->
+    <div id="preloader"
+        class="fixed inset-0 z-[100] bg-brand-dark flex flex-col items-center justify-center transition-opacity duration-700 bg-[radial-gradient(circle_at_center,_#333_0%,_#111_100%)]">
+
+        <!-- Logo Container -->
+        <div class="relative mb-8">
+            <!-- Glow Effect -->
+            <div class="absolute inset-0 bg-brand-green blur-2xl opacity-20 animate-pulse"></div>
+
+            <div
+                class="relative bg-white text-brand-green p-5 rounded-sm font-black text-7xl tracking-tighter shadow-[0_0_50px_rgba(132,194,37,0.4)] animate-bounce-slow z-10">
+                T
+            </div>
+        </div>
+
+        <h2 class="font-heading font-black text-3xl text-white tracking-[0.3em] mb-8 animate-pulse text-shadow-sm">
+            THIAGO</h2>
+
+        <!-- Loading Bar -->
+        <div class="w-64 h-1 bg-gray-800 rounded-full overflow-hidden relative shadow-inner">
+            <div class="absolute top-0 left-0 h-full bg-brand-green animate-loading-bar shadow-[0_0_10px_#84c225]">
+            </div>
+        </div>
+
+        <p class="text-brand-green text-[10px] font-bold uppercase tracking-widest mt-4 animate-pulse">Cargando...</p>
+    </div>
+
+    <style>
+        @keyframes loading-bar {
+            0% {
+                width: 0%;
+                box-shadow: 0 0 5px #84c225;
+            }
+
+            50% {
+                width: 60%;
+                box-shadow: 0 0 15px #84c225;
+            }
+
+            100% {
+                width: 100%;
+                box-shadow: 0 0 5px #84c225;
+            }
+        }
+
+        .animate-loading-bar {
+            animation: loading-bar 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+    </style>
+
+    <script>
+        // Check Session immediately to prevent flash if possible (though this is inside body)
+        if (sessionStorage.getItem('visited')) {
+            const loader = document.getElementById('preloader');
+            loader.style.display = 'none';
+            document.body.classList.remove('overflow-hidden');
+            // Trigger entrance animations immediately
+            window.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                    el.classList.add('visible');
+                });
+            });
+        } else {
+            // First visit logic
+            window.addEventListener('load', () => {
+                const loader = document.getElementById('preloader');
+                // 3000ms delay as requested
+                setTimeout(() => {
+                    loader.classList.add('opacity-0');
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        document.body.classList.remove('overflow-hidden');
+
+                        // Trigger entrance animations
+                        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+                            el.classList.add('visible');
+                        });
+
+                        // Set flag
+                        sessionStorage.setItem('visited', 'true');
+                    }, 700);
+                }, 3000);
+            });
+        }
+    </script>
+
+    <!-- TOP HEADER -->
+    <header class="bg-brand-green text-white py-3 md:py-4 sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+
+            <div class="w-full md:w-auto flex items-center justify-between gap-4">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center gap-2 group btn-magnetic">
+                    <div
+                        class="bg-white text-brand-green p-1.5 rounded-sm font-black text-xl md:text-2xl tracking-tighter shadow-sm group-hover:rotate-12 transition-transform duration-300">
+                        T
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-heading font-black text-xl md:text-2xl tracking-tight">THIAGO</span>
+                        <span
+                            class="text-[9px] md:text-[10px] tracking-widest uppercase opacity-90 font-bold hidden md:block">Supermercado</span>
+                    </div>
+                </a>
+
+                <!-- Mobile Cart Toggle (Visible on Mobile) -->
+                <div class="flex md:hidden items-center gap-2 cursor-pointer btn-magnetic" onclick="toggleCart()">
+                    <div class="relative">
+                        <i class="ph-fill ph-shopping-cart text-2xl"></i>
+                        <span id="cart-count-mobile"
+                            class="absolute -top-1 -right-1 bg-brand-dark text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="relative w-full md:w-1/2">
+                <div
+                    class="flex bg-white rounded-sm overflow-hidden shadow-inner group focus-within:ring-2 ring-black/10 transition-all">
+                    <input type="text" id="search-input" placeholder="Buscar..."
+                        class="w-full px-4 py-2.5 text-sm text-gray-700 outline-none placeholder-gray-400">
+                    <button class="bg-brand-dark text-white px-4 md:px-6 hover:bg-black transition-colors"
+                        onclick="triggerSearch()">
+                        <i class="ph-bold ph-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Cart (Hidden on Mobile) -->
+            <div class="hidden md:flex items-center gap-6 text-sm font-bold">
+                <div class="flex items-center gap-2 cursor-pointer hover:scale-105 transition-transform btn-magnetic"
+                    onclick="toggleCart()">
+                    <div class="relative">
+                        <i class="ph-fill ph-shopping-cart text-2xl" id="cart-icon"></i>
+                        <span id="cart-count"
+                            class="absolute -top-2 -right-2 bg-brand-dark text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full scale-0 transition-transform duration-300">0</span>
+                    </div>
+                    <span>S/ <span id="cart-total-header">0.00</span></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE CATEGORY NAV (Horizontal Scroll) -->
+    <div
+        class="lg:hidden bg-white border-b border-gray-200 sticky top-[68px] z-40 shadow-sm overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-4 px-4 py-3 min-w-max">
+            <button onclick="filterStatic('')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-brand-green/10 text-brand-green flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors">
+                    <i class="ph-fill ph-squares-four text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Todos</span>
+            </button>
+            <button onclick="filterStatic('Bebidas')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-brandy text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Bebidas</span>
+            </button>
+            <button onclick="filterStatic('Abarrotes')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-package text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Abarrotes</span>
+            </button>
+            <button onclick="filterStatic('Frutas')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-carrot text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Frutas</span>
+            </button>
+            <button onclick="filterStatic('Carnes')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-fish text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Carnes</span>
+            </button>
+            <button onclick="filterStatic('Snacks')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-cookie text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Snacks</span>
+            </button>
+            <button onclick="filterStatic('Limpieza')" class="flex flex-col items-center gap-1 group min-w-[60px]">
+                <div
+                    class="w-12 h-12 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center group-hover:bg-brand-green group-hover:text-white transition-colors border border-gray-100">
+                    <i class="ph-fill ph-hands-soap text-xl"></i>
+                </div>
+                <span class="text-[10px] font-bold text-gray-600">Limpieza</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- NAV BAR (Desktop Only) -->
+    <nav class="bg-brand-dark text-white py-0 hidden lg:block border-b-4 border-brand-green">
+        <div class="container mx-auto px-8 flex items-center justify-between h-12">
+            <div class="flex items-center gap-8 text-xs font-bold uppercase tracking-wide h-full">
+                <a href="index.html"
+                    class="text-brand-green hover:text-white transition-colors h-full flex items-center border-b-2 border-brand-green relative overflow-hidden group">
+                    <span class="relative z-10">Inicio</span>
+                </a>
+                <a href="receta.html"
+                    class="hover:text-brand-green transition-colors h-full flex items-center border-b-2 border-transparent hover:border-brand-green">Recetas</a>
+                <a href="nosotros.html"
+                    class="hover:text-brand-green transition-colors h-full flex items-center border-b-2 border-transparent hover:border-brand-green">Nosotros</a>
+                <a href="contacto.html"
+                    class="hover:text-brand-green transition-colors h-full flex items-center border-b-2 border-transparent hover:border-brand-green">Contacto</a>
+                <a href="#ofertas"
+                    class="text-red-400 hover:text-red-300 transition-colors h-full flex items-center border-b-2 border-transparent anim-pulse">Ofertas</a>
+            </div>
+            <div class="text-xs font-bold text-gray-400 flex items-center gap-2">
+                <i class="ph-fill ph-phone text-brand-green"></i> Pedidos: 958 845 531
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN LAYOUT -->
+    <div class="container mx-auto px-4 md:px-8 py-4 md:py-8 flex flex-col lg:flex-row gap-8">
+
+        <!-- SIDEBAR (Left - Hidden on Mobile) -->
+        <aside class="hidden lg:block w-1/4 space-y-8">
+            <!-- Categories Widget -->
+            <div class="bg-white rounded-sm shadow-sm overflow-hidden border border-gray-100 reveal-on-scroll">
+                <div class="bg-brand-green text-white font-bold uppercase text-sm px-5 py-3 flex items-center gap-2">
+                    <i class="ph-bold ph-list"></i> Categorías
+                </div>
+                <ul class="text-sm font-medium text-gray-600" id="category-list">
+                    <!-- Static for now, can be dynamic -->
+                    <li onclick="filterStatic('Bebidas')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Bebidas <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Abarrotes')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Abarrotes <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Frutas')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Frutas y Verduras <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Carnes')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Carnes <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Snacks')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Snacks <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Mascotas')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Mascotas <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Limpieza')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Limpieza <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Hogar')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Hogar <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                    <li onclick="filterStatic('Otros')"
+                        class="sidebar-item px-5 py-3 hover:text-brand-green hover:pl-6 hover:bg-gray-50 transition-all cursor-pointer flex justify-between group">
+                        Otros <i
+                            class="ph-bold ph-caret-right opacity-0 group-hover:opacity-100 text-brand-green transition-opacity"></i>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Deal of the Week (Sidebar) -->
+            <div class="bg-white rounded-sm shadow-sm border border-gray-100 p-4 text-center group reveal-on-scroll">
+                <h3 class="font-heading font-bold text-lg mb-1">¡Oferta Flash!</h3>
+                <p class="text-xs text-gray-400 mb-4 uppercase tracking-widest">Termina pronto</p>
+
+                <div id="sidebar-deal" class="relative">
+                    <div class="bg-gray-100 aspect-square rounded-sm mb-4 flex items-center justify-center">
+                        <span class="text-xs text-gray-400">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Widget -->
+            <div
+                class="bg-brand-dark rounded-sm p-6 text-white text-center relative overflow-hidden group cursor-pointer hover:bg-black transition-colors reveal-on-scroll btn-magnetic">
+                <div class="relative z-10">
+                    <p class="text-brand-green font-bold text-xs uppercase tracking-widest mb-2">Envío Gratis</p>
+                    <h3 class="font-heading font-black text-2xl mb-4 text-animate">En pedidos sobre S/100</h3>
+                    <span class="text-xs underline decoration-brand-green decoration-2 underline-offset-4">Ver
+                        Detalles</span>
+                </div>
+                <!-- Decor -->
+                <i
+                    class="ph-fill ph-truck absolute -bottom-6 -right-6 text-8xl text-white/5 group-hover:text-white/10 transition-colors transform -rotate-12"></i>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT (Right) -->
+        <main class="w-full lg:w-3/4">
+
+            <!-- HERO BANNER -->
+            <div
+                class="relative rounded-sm overflow-hidden h-80 md:h-96 shadow-sm mb-12 group bg-gray-900 reveal-on-scroll">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=2000"
+                    class="w-full h-full object-cover opacity-60 group-hover:opacity-50 group-hover:scale-105 transition-all duration-[3000ms]">
+                <div class="absolute inset-0 flex items-center pl-8 md:pl-16">
+                    <div class="max-w-lg text-white">
+                        <span
+                            class="bg-brand-green text-white px-2 py-1 text-[10px] font-bold uppercase tracking-widest mb-4 inline-block animate-float">100%
+                            Fresco</span>
+                        <h1
+                            class="font-heading font-black text-4xl md:text-6xl mb-4 leading-tight text-shadow-lg text-animate">
+                            Tu Supermercado <br><span class="text-brand-green">En Casa</span>
+                        </h1>
+                        <p class="text-gray-200 mb-8 text-sm md:text-base">Frutas, verduras y los mejores abarrotes.</p>
+                        <button onclick="document.getElementById('products-grid').scrollIntoView({behavior:'smooth'})"
+                            class="flip-btn btn-magnetic">
+                            Comprar Ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERVICES STRIP -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 stagger-parent reveal-on-scroll">
+                <div
+                    class="bg-white p-4 rounded-sm border border-gray-100 flex items-center gap-3 shadow-sm hover:shadow-md transition-all hover:bg-gray-50 reveal-child">
+                    <i class="ph-fill ph-truck text-3xl text-brand-green animate-bounce-slow"></i>
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-gray-800">Delivery Gratis</h4>
+                        <p class="text-[10px] text-gray-400">En zona norte</p>
+                    </div>
+                </div>
+                <!-- More services consistent with new style -->
+                <div
+                    class="bg-white p-4 rounded-sm border border-gray-100 flex items-center gap-3 shadow-sm hover:shadow-md transition-all hover:bg-gray-50 reveal-child">
+                    <i class="ph-fill ph-shield-check text-3xl text-brand-green"></i>
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-gray-800">100% Seguro</h4>
+                        <p class="text-[10px] text-gray-400">Garantía total</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white p-4 rounded-sm border border-gray-100 flex items-center gap-3 shadow-sm hover:shadow-md transition-all hover:bg-gray-50 reveal-child">
+                    <i class="ph-fill ph-tag text-3xl text-brand-green"></i>
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-gray-800">Mejores Precios</h4>
+                        <p class="text-[10px] text-gray-400">Sin intermediarios</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white p-4 rounded-sm border border-gray-100 flex items-center gap-3 shadow-sm hover:shadow-md transition-all hover:bg-gray-50 reveal-child">
+                    <i class="ph-fill ph-headset text-3xl text-brand-green"></i>
+                    <div>
+                        <h4 class="font-bold text-xs uppercase text-gray-800">Soporte 24/7</h4>
+                        <p class="text-[10px] text-gray-400">Estamos aquí</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- "OFERTAS" SECTION -->
+            <div class="flex justify-between items-end mb-6 border-b border-gray-200 pb-2 reveal-on-scroll">
+                <h2 class="font-heading font-bold text-2xl text-brand-dark text-animate">Ofertas Especiales</h2>
+                <a href="#ofertas"
+                    class="text-xs font-bold text-gray-400 hover:text-brand-green uppercase flex items-center gap-1 group">Ver
+                    Todas <i class="ph-bold ph-caret-right group-hover:translate-x-1 transition-transform"></i></a>
+            </div>
+
+            <div id="offers-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-6 mb-16 stagger-parent">
+                <!-- Populated by JS -->
+                <div class="bg-white h-64 flex items-center justify-center border border-dashed border-gray-300">
+                    Cargando...</div>
+            </div>
+
+            <!-- "TODOS LOS PRODUCTOS" SECTION -->
+            <div class="flex justify-between items-end mb-6 border-b border-gray-200 pb-2 reveal-on-scroll">
+                <h2 class="font-heading font-bold text-2xl text-brand-dark text-animate">Productos Recientes</h2>
+            </div>
+
+            <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 stagger-parent">
+                <!-- Populated by JS -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- CART PREVIEW (Floating) -->
+    <div id="cart-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300"
+            id="cart-panel">
+            <div class="bg-brand-dark text-white p-4 flex justify-between items-center shadow-md">
+                <h3 class="font-bold text-lg">Tu Canasta</h3>
+                <button onclick="toggleCart()"
+                    class="text-gray-400 hover:text-white hover:rotate-90 transition-transform"><i
+                        class="ph-bold ph-x text-xl"></i></button>
+            </div>
+
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Items -->
+            </div>
+
+            <div class="p-4 border-t border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-end mb-4">
+                    <span class="text-sm font-bold text-gray-500">Total a Pagar</span>
+                    <span class="text-2xl font-black text-brand-green" id="cart-total-modal">S/ 0.00</span>
+                </div>
+                <button onclick="checkoutWhatsApp()"
+                    class="w-full bg-brand-green text-white py-4 rounded-sm font-bold uppercase tracking-wider hover:bg-green-700 transition-colors shadow-lg flex items-center justify-center gap-2 btn-magnetic">
+                    <i class="ph-fill ph-whatsapp-logo text-lg"></i> Checkout WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-dark text-white pt-16 pb-8 border-t-4 border-brand-green mt-12 reveal-on-scroll">
+        <div class="container mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div>
+                <a href="#" class="flex items-center gap-2 mb-6">
+                    <div class="bg-white text-brand-green p-1 rounded-sm font-black text-xl tracking-tighter">T</div>
+                    <span class="font-heading font-black text-xl tracking-tight">THIAGO</span>
+                </a>
+                <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                    Tu tienda de confianza. Productos frescos seleccionados cada mañana para brindar la mejor calidad a
+                    tu hogar.
+                </p>
+                <div class="flex gap-3">
+                    <a href="#"
+                        class="w-8 h-8 rounded-sm bg-gray-800 flex items-center justify-center hover:bg-brand-green hover:-translate-y-1 transition-all"><i
+                            class="ph-fill ph-facebook-logo"></i></a>
+                    <a href="#"
+                        class="w-8 h-8 rounded-sm bg-gray-800 flex items-center justify-center hover:bg-brand-green hover:-translate-y-1 transition-all"><i
+                            class="ph-fill ph-instagram-logo"></i></a>
+                    <a href="#"
+                        class="w-8 h-8 rounded-sm bg-gray-800 flex items-center justify-center hover:bg-brand-green hover:-translate-y-1 transition-all"><i
+                            class="ph-fill ph-tiktok-logo"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm uppercase tracking-wider mb-6 border-b border-gray-700 pb-2 inline-block">
+                    Enlaces Rápidos</h4>
+                <ul class="space-y-3 text-sm text-gray-400">
+                    <li><a href="nosotros.html" class="hover:text-brand-green transition-colors hover:pl-2">Sobre
+                            Nosotros</a></li>
+                    <li><a href="receta.html" class="hover:text-brand-green transition-colors hover:pl-2">Recetario
+                            Pro</a></li>
+                    <li><a href="contacto.html"
+                            class="hover:text-brand-green transition-colors hover:pl-2">Contáctanos</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm uppercase tracking-wider mb-6 border-b border-gray-700 pb-2 inline-block">
+                    Categorías</h4>
+                <ul class="space-y-3 text-sm text-gray-400">
+                    <li><a href="#" class="hover:text-brand-green transition-colors hover:pl-2">Frutas y Verduras</a>
+                    </li>
+                    <li><a href="#" class="hover:text-brand-green transition-colors hover:pl-2">Carnes y Pescados</a>
+                    </li>
+                    <li><a href="#" class="hover:text-brand-green transition-colors hover:pl-2">Bebidas</a></li>
+                    <li><a href="#" class="hover:text-brand-green transition-colors hover:pl-2">Limpieza</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm uppercase tracking-wider mb-6 border-b border-gray-700 pb-2 inline-block">
+                    Boletín</h4>
+                <p class="text-gray-400 text-sm mb-4">Suscríbete para ofertas exclusivas.</p>
+                <div class="flex">
+                    <input type="email" placeholder="Email..."
+                        class="bg-gray-800 border-none text-white text-sm px-4 py-2 w-full outline-none focus:ring-1 focus:ring-brand-green rounded-l-sm">
+                    <button
+                        class="bg-brand-green px-4 py-2 font-bold uppercase text-xs hover:bg-green-700 transition-colors rounded-r-sm">OK</button>
+                </div>
+            </div>
+        </div>
+        <div
+            class="container mx-auto px-4 md:px-8 pt-8 border-t border-gray-800 text-center text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 Bodega Thiago. Todos los derechos reservados.</p>
+            <div class="flex gap-2 text-xl text-gray-600">
+                <i class="ph-fill ph-credit-card"></i>
+                <i class="ph-fill ph-paypal-logo"></i>
+                <i class="ph-fill ph-bank"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/animations.js"></script>
+    <script src="js/pricing_logic.js"></script>
+    <script>
+        // --- LOGIC ---
+        const client = supabase.createClient('https://yvyrbmlzlfrqatxwfemm.supabase.co', 'sb_publishable_eSJ74_4UWZLS-YX3l5RfRQ_NptwqBGG');
+
+        let cart = JSON.parse(localStorage.getItem('thiago_cart')) || [];
+        let allProductsCache = [];
+
+        async function init() {
+            updateCartUI();
+
+            // 1. CACHE FIRST (Instant Load)
+            const cached = localStorage.getItem('thiago_products_cache');
+            if (cached) {
+                try {
+                    allProductsCache = JSON.parse(cached);
+                    renderAll(allProductsCache);
+                } catch (e) { console.error("Cache Error", e); }
+            }
+
+            // 2. NETWORK UPDATE (Background)
+            const { data, error } = await client.from('productos').select('*').order('id', { ascending: false });
+
+            if (error) {
+                console.error(error);
+                return;
+            }
+
+            // 3. REFRESH UI & CACHE
+            if (JSON.stringify(data) !== cached) { // Only update if changed
+                allProductsCache = data;
+                localStorage.setItem('thiago_products_cache', JSON.stringify(data));
+                renderAll(data);
+            }
+
+            // Init animations
+            if (window.initMagneticButtons) window.initMagneticButtons();
+        }
+
+        function renderAll(data) {
+            const offers = data.filter(p => p.categoria && (p.categoria.toLowerCase().includes('oferta')));
+            const regular = data.filter(p => !p.categoria || !p.categoria.toLowerCase().includes('oferta'));
+
+            renderGrid(offers, document.getElementById('offers-grid'), true);
+            renderGrid(regular, document.getElementById('products-grid'), false);
+            updateSidebarDeal(offers[0]);
+        }
+
+        // Qty Control
+        window.changeQty = function (btn, change) {
+            const input = btn.parentNode.querySelector('input');
+            let current = parseFloat(input.value) || 0;
+            let val = current + change;
+
+            // Precision fix for floats (e.g. 0.1 + 0.2)
+            val = Math.round(val * 100) / 100;
+
+            if (val < 0.05) val = 0.05; // Min limit
+            input.value = val;
+        }
+
+        function renderGrid(products, container, isOffer) {
+            container.innerHTML = '';
+            if (!products.length) {
+                container.innerHTML = '<p class="text-gray-400 col-span-full py-8 text-center text-sm">No hay productos disponibles.</p>';
+                return;
+            }
+
+            products.forEach(p => {
+                // Determine if product is weighted (Smart Logic)
+                const cat = (p.categoria || '').toLowerCase();
+                const isWeighted = ['frutas', 'verduras', 'carnes', 'pescados', 'granel'].some(c => cat.includes(c));
+                const step = isWeighted ? 0.25 : 1;
+                const stepLabel = isWeighted ? '0.05' : '1'; // Input constraint
+                const unitLabel = isWeighted ? 'kg' : 'un';
+
+                const card = document.createElement('div');
+                card.className = "bg-white border border-gray-100 rounded-sm relative group hover:shadow-lg transition-all duration-300 product-card flex flex-col reveal-child";
+                card.id = `prod-${p.id}`; // For anchor jumping
+                card.innerHTML = `
+                    ${isOffer ? '<span class="absolute top-2 left-2 bg-brand-green text-white text-[10px] font-bold px-2 py-1 uppercase rounded-sm z-10 animate-pulse">Oferta</span>' : ''}
+                    
+                    <div class="relative h-48 overflow-hidden p-4 bg-gray-50 flex items-center justify-center">
+                        <img src="${p.imagen}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/150?text=Producto'">
+                    </div>
+                    
+                    <div class="p-4 flex-1 flex flex-col text-center">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold tracking-wider mb-2">${p.categoria || 'General'}</span>
+                        <h3 class="font-bold text-gray-800 text-sm mb-2 line-clamp-2 hover:text-brand-green cursor-pointer transition-colors">${p.nombre}</h3>
+                        
+                        <div class="mt-auto">
+                           <div class="flex items-center justify-center gap-2 mb-3">
+                                <span class="text-lg font-black text-brand-green">S/ ${parseFloat(p.precio).toFixed(2)}</span>
+                                <span class="text-[10px] text-gray-400 font-bold">/${unitLabel}</span>
+                                ${isOffer ? `<span class="text-xs text-gray-400 line-through">S/ ${(p.precio * 1.2).toFixed(2)}</span>` : ''}
+                           </div>
+
+                           <!-- Qty & Add -->
+                           <div class="flex items-center justify-center gap-2">
+                               <div class="flex items-center border border-gray-200 rounded-sm bg-white overflow-hidden">
+                                   <button onclick="changeQty(this, -${step})" class="w-8 h-8 bg-gray-50 hover:bg-brand-green hover:text-white transition-colors text-gray-600 font-bold">-</button>
+                                   <input type="number" id="qty-${p.id}" value="1" step="${stepLabel}" min="0.05" class="w-12 h-8 text-center text-xs font-bold outline-none border-x border-gray-100 appearance-none bg-white">
+                                   <button onclick="changeQty(this, ${step})" class="w-8 h-8 bg-gray-50 hover:bg-brand-green hover:text-white transition-colors text-gray-600 font-bold">+</button>
+                               </div>
+                               <button onclick="addToCartManual(${p.id})" class="bg-brand-dark text-white w-8 h-8 rounded-sm hover:bg-brand-green transition-colors flex items-center justify-center shadow-lg active:scale-95 btn-magnetic" title="Agregar">
+                                   <i class="ph-bold ph-shopping-cart-simple"></i>
+                               </button>
+                           </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateSidebarDeal(product) {
+            const container = document.getElementById('sidebar-deal');
+            if (!product) {
+                container.innerHTML = '<p class="text-xs text-gray-400">Sin ofertas hoy</p>';
+                return;
+            }
+            container.innerHTML = `
+                <div class="relative group cursor-pointer" onclick="addToCart(${product.id}, 1)">
+                    <img src="${product.imagen}" class="w-full h-40 object-contain mb-4 transform group-hover:scale-105 transition-transform duration-500">
+                    <h4 class="font-bold text-sm text-gray-800 mb-1 leading-tight group-hover:text-brand-green transition-colors">${product.nombre}</h4>
+                    <span class="deal-badge animate-bounce-slow">Save 20%</span>
+                    <div class="mt-2 text-lg font-black text-brand-green">S/ ${parseFloat(product.precio).toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        // --- CART ---
+        // Helper to grab qty from input
+        window.addToCartManual = function (id) {
+            const qtyInput = document.getElementById(`qty-${id}`);
+            const qty = qtyInput ? parseFloat(qtyInput.value) : 1;
+            addToCart(id, qty);
+        }
+
+        function addToCart(id, quantity = 1) {
+            const prod = allProductsCache.find(x => x.id === id);
+            if (!prod) return;
+            const existing = cart.find(x => x.id === id);
+
+            // Handle float addition
+            if (existing) {
+                existing.qty = Math.round((existing.qty + quantity) * 100) / 100;
+            } else {
+                cart.push({ ...prod, qty: quantity });
+            }
+
+            saveCart();
+
+            // Jiggle Cart Icon
+            const icon = document.getElementById('cart-icon');
+            icon.classList.add('animate-bounce');
+            setTimeout(() => icon.classList.remove('animate-bounce'), 1000);
+
+            toggleCart(true);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(x => x.id !== id);
+            saveCart();
+        }
+        function saveCart() {
+            localStorage.setItem('thiago_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        // UPDATED: Using PricingEngine for Totals
+        function updateCartUI() {
+            const distinctItems = cart.length;
+            let grandTotal = 0;
+
+            const list = document.getElementById('cart-items');
+
+            if (!cart.length) {
+                list.innerHTML = '<p class="text-center text-sm text-gray-400 py-8">Tu canasta está vacía</p>';
+                document.getElementById('cart-count').innerText = "0";
+                document.getElementById('cart-count').classList.remove('scale-100');
+            } else {
+                document.getElementById('cart-count').classList.add('scale-100');
+
+                let html = '';
+                cart.forEach(item => {
+                    // USE PRICING ENGINE
+                    const calc = PricingEngine.calculate(item.precio, item.qty, 'kg');
+                    grandTotal += calc.finalPrice;
+
+                    html += `
+                    <div class="flex gap-4 items-center bg-gray-50 p-2 rounded-sm border border-gray-100 reveal-child">
+                        <img src="${item.imagen}" class="w-12 h-12 object-contain bg-white h-auto">
+                        <div class="flex-1">
+                            <h4 class="text-xs font-bold text-gray-800 line-clamp-1">${item.nombre}</h4>
+                            <p class="text-xs text-gray-500">
+                                ${calc.weightInKg} ${item.qty % 1 !== 0 ? 'kg' : 'un'} x S/${parseFloat(item.precio).toFixed(2)}
+                            </p>
+                            <p class="text-xs font-bold text-brand-green">S/ ${calc.formattedPrice}</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500"><i class="ph-bold ph-trash"></i></button>
+                    </div>`;
+                });
+
+                list.innerHTML = html;
+                document.getElementById('cart-count').innerText = distinctItems;
+            }
+
+            // Round grand total at the very end as well
+            grandTotal = Math.round((grandTotal + Number.EPSILON) * 100) / 100;
+
+            document.getElementById('cart-total-header').innerText = grandTotal.toFixed(2);
+            document.getElementById('cart-total-modal').innerText = 'S/ ' + grandTotal.toFixed(2);
+        }
+        function toggleCart(forceOpen = false) {
+            const modal = document.getElementById('cart-modal');
+            const panel = document.getElementById('cart-panel');
+            if (modal.classList.contains('hidden') || forceOpen) {
+                modal.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+        function checkoutWhatsApp() {
+            if (!cart.length) return;
+            let msg = "Hola Bodega Thiago, deseo pedir:%0A%0A";
+            let grandTotal = 0;
+
+            cart.forEach(i => {
+                const calc = PricingEngine.calculate(i.precio, i.qty, 'kg');
+                msg += `- ${calc.weightInKg} ${i.qty % 1 !== 0 ? 'kg' : 'un'} *${i.nombre}* (S/ ${calc.formattedPrice})%0A`;
+                grandTotal += calc.finalPrice;
+            });
+
+            grandTotal = Math.round((grandTotal + Number.EPSILON) * 100) / 100;
+            msg += `%0A*Total a Pagar: S/ ${grandTotal.toFixed(2)}*`;
+            window.open(`https://wa.me/51958845531?text=${msg}`);
+        }
+
+        // Side Filter
+        function filterStatic(cat) {
+            document.getElementById('search-input').value = cat;
+            triggerSearch(cat);
+        }
+
+        // Search Logic
+        const searchInput = document.getElementById('search-input');
+
+        searchInput.addEventListener('input', (e) => {
+            // Real-time grid update
+            const term = e.target.value.toLowerCase();
+            const filtered = allProductsCache.filter(p => p.nombre.toLowerCase().includes(term) || (p.categoria && p.categoria.toLowerCase().includes(term)));
+            renderGrid(filtered, document.getElementById('products-grid'), false);
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                triggerSearch(searchInput.value);
+            }
+        });
+
+        window.triggerSearch = function (forcedTerm = null) {
+            const term = (forcedTerm || searchInput.value).toLowerCase();
+            const filtered = allProductsCache.filter(p => p.nombre.toLowerCase().includes(term) || (p.categoria && p.categoria.toLowerCase().includes(term)));
+
+            renderGrid(filtered, document.getElementById('products-grid'), false);
+
+            if (filtered.length === 1) {
+                // Focus Exact Match
+                setTimeout(() => {
+                    const el = document.getElementById(`prod-${filtered[0].id}`);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.style.border = "2px solid #84c225";
+                        setTimeout(() => el.style.border = "1px solid #f3f4f6", 2000);
+                    }
+                }, 100);
+            } else {
+                document.getElementById('products-grid').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recetas - Bodega Thiago</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Raleway:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Open Sans', 'sans-serif'],
+                        heading: ['Raleway', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            green: '#84c225',
+                            dark: '#222222',
+                            gray: '#f5f5f5',
+                            text: '#666666'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f9f9f9;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Raleway', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="text-gray-600">
+
+    <!-- TOP HEADER -->
+    <!-- TOP HEADER -->
+    <header class="bg-brand-green text-white py-4 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+
+            <div class="w-full md:w-auto flex justify-between items-center">
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div
+                        class="bg-white text-brand-green p-1 rounded-sm font-black text-2xl tracking-tighter shadow-sm">
+                        T</div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-heading font-black text-2xl tracking-tight">THIAGO</span>
+                        <span class="text-[10px] tracking-widest uppercase opacity-90 font-bold">Recetario</span>
+                    </div>
+                </a>
+                <!-- Mobile Back Button (Optional, or keep separate) -->
+            </div>
+
+            <div class="flex bg-white rounded-sm overflow-hidden w-full md:w-1/2 shadow-inner">
+                <input type="text" id="r-search" placeholder="Buscar recetas (Ej. Lomo Saltado)..."
+                    class="w-full px-4 py-3 text-sm text-gray-700 outline-none">
+                <button class="bg-brand-dark text-white px-6 hover:bg-black transition-colors"><i
+                        class="ph-bold ph-magnifying-glass"></i></button>
+            </div>
+
+            <a href="index.html"
+                class="bg-brand-dark px-4 py-2 rounded-sm text-xs font-bold uppercase hover:bg-black transition-colors whitespace-nowrap hidden md:block">Volver
+                a Tienda</a>
+        </div>
+    </header>
+
+    <!-- NAV BAR -->
+    <nav class="bg-brand-dark text-white py-0 hidden md:block border-b-4 border-brand-green">
+        <div class="container mx-auto px-8 flex items-center h-12 gap-8 text-xs font-bold uppercase">
+            <a href="index.html"
+                class="hover:text-brand-green transition-colors h-full flex items-center border-b-2 border-transparent">Inicio</a>
+            <a href="receta.html"
+                class="text-brand-green h-full flex items-center border-b-2 border-brand-green">Recetas</a>
+            <button onclick="filterType('Criollo')" class="hover:text-brand-green transition-colors">Criollos</button>
+            <button onclick="filterType('Postre')" class="hover:text-brand-green transition-colors">Postres</button>
+            <button onclick="filterType('Bebida')" class="hover:text-brand-green transition-colors">Bebidas</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 md:px-8 py-12">
+        <div class="text-center mb-12">
+            <h1 class="font-heading font-black text-4xl text-brand-dark mb-4">Inspiración Culinaria</h1>
+            <p class="max-w-2xl mx-auto text-gray-500">Descubre platos deliciosos para preparar con los ingredientes
+                frescos de Bodega Thiago.</p>
+        </div>
+
+        <div id="recipe-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Populated by JS -->
+        </div>
+    </main>
+
+    <!-- FOOTER (Matching Cliente) -->
+    <footer class="bg-brand-dark text-white pt-12 pb-6 border-t-4 border-brand-green mt-auto">
+        <div class="container mx-auto px-4 text-center text-sm text-gray-400">
+            <h3 class="font-heading font-black text-2xl text-white mb-4">THIAGO</h3>
+            <p>&copy; 2026 Bodega Thiago. Recetario Exclusivo.</p>
+        </div>
+    </footer>
+
+
+    <!-- MODAL (Kept from previous version, styled for new look) -->
+    <div id="modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div
+                class="bg-white rounded-sm w-full max-w-4xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col md:flex-row shadow-brand-green/20">
+                <div class="w-full md:w-1/2 h-64 md:h-auto relative">
+                    <img id="m-img" class="w-full h-full object-cover">
+                </div>
+                <div class="w-full md:w-1/2 p-8 overflow-y-auto bg-white flex flex-col">
+                    <div class="flex justify-between items-start mb-4">
+                        <span id="m-cat"
+                            class="bg-brand-green text-white px-2 py-1 text-[10px] font-bold uppercase rounded-sm">Cat</span>
+                        <button onclick="closeModal()"><i
+                                class="ph-bold ph-x text-2xl text-gray-400 hover:text-red-500"></i></button>
+                    </div>
+
+                    <h2 id="m-title" class="font-heading font-black text-3xl text-brand-dark mb-4 leading-none">Titulo
+                    </h2>
+
+                    <div class="flex gap-6 mb-8 text-sm text-gray-500 font-bold bg-gray-50 p-3 rounded-sm">
+                        <span class="flex items-center gap-1"><i class="ph-fill ph-clock text-brand-green"></i> <span
+                                id="m-time">30m</span></span>
+                        <span class="flex items-center gap-1"><i class="ph-fill ph-users text-brand-green"></i> <span
+                                id="m-serv">4</span></span>
+                    </div>
+
+                    <div class="space-y-6 flex-1">
+                        <div>
+                            <h3 class="font-heading font-bold text-gray-800 border-b border-gray-100 pb-2 mb-3">
+                                Ingredientes</h3>
+                            <ul id="m-ing" class="space-y-1 text-sm"></ul>
+                        </div>
+                        <div>
+                            <h3 class="font-heading font-bold text-gray-800 border-b border-gray-100 pb-2 mb-3">
+                                Preparación</h3>
+                            <ol id="m-prep" class="space-y-2 text-sm list-decimal list-inside"></ol>
+                        </div>
+                    </div>
+
+                    <a href="index.html"
+                        class="mt-8 block text-center bg-brand-dark text-white py-3 rounded-sm font-bold uppercase text-xs hover:bg-black transition-colors">
+                        Comprar Ingredientes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // --- SUPABASE CONFIG ---
+        const client = supabase.createClient('https://yvyrbmlzlfrqatxwfemm.supabase.co', 'sb_publishable_eSJ74_4UWZLS-YX3l5RfRQ_NptwqBGG');
+
+        // Initial Fallback / Placeholder (Only Lomo Saltado)
+        let recipes = [
+            {
+                id: 'fallback-1',
+                title: "Lomo Saltado (Ejemplo)",
+                category: "Criollo",
+                time: "30 min",
+                servings: "2 p.",
+                img: "https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=800",
+                ingredients: ["300g lomo fino", "2 cebollas rojas", "2 tomates", "Sillao/Vinagre", "Papas fritas"],
+                steps: ["Cortar y saltear carne.", "Agregar vegetales y saltear.", "Añadir líquidos.", "Servir con papas y arroz."]
+            }
+        ];
+
+        async function init() {
+
+            // 1. CACHE FAST LOAD
+            const cached = localStorage.getItem('thiago_recipes_cache');
+            if (cached) {
+                recipes = JSON.parse(cached);
+                render(recipes);
+            }
+
+            // 2. FETCH BACKGROUND
+            const { data, error } = await client.from('recetas').select('*').order('created_at', { ascending: false });
+
+            if (data && data.length > 0) {
+                // Map DB schema to UI schema
+                const freshRecipes = data.map(r => ({
+                    id: r.id,
+                    title: r.titulo,
+                    category: r.categoria,
+                    time: r.tiempo,
+                    servings: r.porciones || 'N/A',
+                    img: r.imagen_url,
+                    ingredients: Array.isArray(r.ingredientes) ? r.ingredientes : (r.ingredientes || '').split(','),
+                    steps: Array.isArray(r.pasos) ? r.pasos : (r.pasos || '').split('|')
+                }));
+
+                // 3. UPDATE IF CHANGED
+                if (JSON.stringify(freshRecipes) !== JSON.stringify(recipes) || !cached) {
+                    recipes = freshRecipes;
+                    localStorage.setItem('thiago_recipes_cache', JSON.stringify(recipes));
+                    render(recipes);
+                }
+            } else if (!cached) {
+                // No cache and no db data -> render fallback if stuck
+                render(recipes);
+            }
+        }
+
+        function render(data) {
+            const grid = document.getElementById('recipe-grid');
+            if (data.length === 0) {
+                grid.innerHTML = '<p class="col-span-full text-center text-gray-400 py-12">No se encontraron recetas.</p>';
+                return;
+            }
+            grid.innerHTML = data.map(r => `
+                <div onclick="openModal('${r.id}')" class="bg-white border border-gray-100 shadow-sm rounded-sm overflow-hidden group hover:shadow-lg transition-all cursor-pointer">
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="${r.img}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/400?text=Sin+Imagen'">
+                        <span class="absolute top-2 right-2 bg-white/90 px-2 py-1 text-xs font-bold uppercase rounded-sm z-10">${r.category}</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-heading font-bold text-xl mb-2 group-hover:text-brand-green transition-colors">${r.title}</h3>
+                        <div class="flex gap-4 text-xs font-bold text-gray-400">
+                            <span><i class="ph-fill ph-clock"></i> ${r.time}</span>
+                            <span><i class="ph-fill ph-users"></i> ${r.servings}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal Logic
+        function openModal(id) {
+            const r = recipes.find(x => x.id == id);
+            if (!r) return;
+            document.getElementById('m-img').src = r.img;
+            document.getElementById('m-cat').innerText = r.category;
+            document.getElementById('m-title').innerText = r.title;
+            document.getElementById('m-time').innerText = r.time;
+            document.getElementById('m-serv').innerText = r.servings;
+
+            // Handle ingredients text or array
+            let ingHtml = '';
+            if (Array.isArray(r.ingredients)) {
+                ingHtml = r.ingredients.map(i => `<li>• ${i}</li>`).join('');
+            } else {
+                ingHtml = `<li>${r.ingredients}</li>`;
+            }
+            document.getElementById('m-ing').innerHTML = ingHtml;
+
+            // Handle steps text or array
+            let stepHtml = '';
+            if (Array.isArray(r.steps)) {
+                stepHtml = r.steps.map(s => `<li>${s}</li>`).join('');
+            } else {
+                stepHtml = `<li>${r.steps}</li>`;
+            }
+            document.getElementById('m-prep').innerHTML = stepHtml;
+
+            document.getElementById('modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+        // Search
+        document.getElementById('r-search').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            render(recipes.filter(r => r.title.toLowerCase().includes(term) || r.category.toLowerCase().includes(term)));
+        });
+        function filterType(cat) {
+            render(recipes.filter(r => r.category === cat));
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+
+</html>
